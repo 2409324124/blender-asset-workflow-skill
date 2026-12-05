@@ -29,6 +29,8 @@ For armor surfaces, identify the major planes and their intersections explicitly
 
 Use cylinders only where the reference actually curves. Allocate radial segments based on silhouette and close-up distance; do not globally subdivide flat armor. Deliberate low-poly faceting is valid only when the target style accepts it, not when a realistic material merely makes the facets more visible.
 
+For track shoes, drive sprockets, idlers or road wheels, use the [tracked running gear guide](tracked-running-gear.md) to choose reference views and fit a sample to the existing vehicle before repeating it.
+
 ## 3. Split by structural and revision ownership
 
 Keep semantic assemblies for hull armor, hull fittings, left/right running gear, track runs, turret armor, turret fittings, sensors and side mounts. Keep the hierarchy and articulation roots separate from the visible surfaces; see [assembly](assembly.md).
@@ -64,6 +66,8 @@ Do not diagnose every bright band as a material error or every triangular highli
 | Vehicle still feels generic | Recheck real reference silhouettes, plate transitions and medium-scale mounting structure | Return to geometry; do not cycle through colors indefinitely |
 
 Use a neutral gray/clay pass, a simple diffuse pass and a material pass of the same geometry. Keep cavities/AO subtle: they can exaggerate gaps or hide missing contacts. A glossy pass is useful for revealing surface discontinuities, but is not automatically the final finish. Smooth shading and weighted normals are techniques, not universal fixes.
+
+If triangular ripples appear on an overlay plate, repeat the same close-up with only the plate visible. Ripples that survive isolation point to the plate's own faces, normals or modifiers. For a visibly folded plate, test a few coplanar faces meeting at the intended folds, then check the evaluated bevel at corners near each fold.
 
 ## 6. Build material families under controlled light
 
