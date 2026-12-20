@@ -44,3 +44,18 @@ The stage uses a broad key and fill, a rear strip, a neutral environment and a f
 5. Inspect the native and imported images together. Check the narrow metal reflection, glass legibility, small wear locations and shade transition on the painted shell. A whole-frame error average alone can miss a lost material occupying a few pixels. For a named target viewer, render the same GLB there and inspect its handling of transmission, IOR, lighting and display transform.
 
 In the repository checkout, `docs/experiments/presentation-transfer.md` records the fixed-stage round trip, the lost procedural detail and both quality levels.
+
+## Isolate a suspected shape or finish defect
+
+Match pose, camera, framing, display treatment and exposure across revisions. The [surface diagnostic](asset-diagnostics.md#aligned-surface-passes) can produce six registered views. Stop once the relevant cause is isolated.
+
+| Where the discrepancy appears | Inspect next |
+|---|---|
+| Silhouette in several plain views | Reference alignment, dimensions, transforms, section profiles and modifiers |
+| Plain shading with matching silhouette | Smooth versus flat shading, split normals and actual curvature under a moving light |
+| Unlit color | Disable decals separately. Trace the painted feature against its design datum and compare a UV checker with the source image. |
+| Lit appearance only | Compare with normal links disconnected. Isolate normal orientation, roughness, metalness, lighting and exposure one variable at a time. |
+| Only after export | Reimport the delivery file. Check material support, UV selection, packed channels, color space and normal/tangent handling in the consumer. |
+| Only when moving | Inspect decal ownership, texture coordinate space, parent transforms and movement across seams. |
+
+Treat a checker as evidence of stretch, not proof of correct artwork placement. Verify the repair from another view. Where geometry is approved, compare preserved vertices, normals and motion separately from the changed texture data. Keep paint, service markings, wear and relief separable when later variants will edit them.

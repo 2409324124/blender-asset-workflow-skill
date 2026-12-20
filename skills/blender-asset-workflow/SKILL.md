@@ -1,6 +1,6 @@
 ---
 name: blender-asset-workflow
-description: Build and revise low-poly hard-surface assets and modular scenes in Blender, with preserved baselines, low-cost geometry previews, and reopened/exported artifact verification. Use for procedural modeling and assembly, not as a character sculpting or production rigging pipeline.
+description: Build and revise low-poly hard-surface assets and modular scenes in Blender, including fixed-wing exteriors and rigid moving parts. Preserve baselines, use low-cost previews and verify saved or exported assets. Scope covers procedural modeling and assembly. Character sculpting and production rigging are outside this workflow.
 ---
 # Blender asset workflow
 
@@ -13,6 +13,7 @@ Create reviewable geometry before spending on presentation. **Independent QA and
 - **Parameterized hard surfaces:** for repeated or varying sections and evenly spaced path features, read [parametric surfaces](references/parametric-surfaces.md).
 - **Surface presentation or material delivery:** for a controlled finish study or GLB appearance check, read [surface presentation](references/surface-presentation.md).
 - **Armored vehicle exterior:** read [armored vehicle refinement](references/armored-vehicles.md) for reference identity, armor planes, running gear, local repairs and separate geometry/material acceptance.
+- **Fixed-wing exterior or visible flight controls** — read [aircraft exteriors](references/aircraft-exteriors.md) for variant matching, section and wing geometry, livery placement and supported motion. Skip this reference for unrelated work.
 - **Assembly or moving parts:** read [scene assembly](references/assembly.md) for hierarchy, units, pivots, and ownership.
 
 ## Default execution contract
@@ -31,6 +32,9 @@ Work automatically through build → independent QA → bounded repair → re-re
 7. Deliver the final paths, hashes, previews and compact factual verification/limitations, explicitly distinguishing independent QA from self-check. Bind previews to the candidate they depict. Offer or produce beauty renders only after the geometry preview when authorized and budget allows. Respect a user's explicit render priority instead of imposing approval gates.
 
 ## Helpers
+
+For a part inventory, suspected surface defect, hinge check or native-to-GLB pose comparison, see only the relevant command in [asset diagnostics](references/asset-diagnostics.md). Keep local models, images, contracts and reports outside public repositories. Use independent synthetic fixtures for public tests.
+
 Run helpers from this skill folder (or substitute their absolute paths):
 
 The guarded command below is POSIX-only. On Windows, use the bounded probe in [Windows setup](references/windows-setup.md) for connectivity and direct Blender CLI for modeling jobs, with the resource guard off by default. Only when the user explicitly enables resource protection should you use a compatible supervisor with process-tree cleanup; otherwise report that no process-tree/RSS protection is active, without blocking ordinary modeling. Resolve input, script and output paths to absolute paths before launching Blender.

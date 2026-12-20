@@ -39,6 +39,12 @@ See the [detailed roadmap](docs/ROADMAP.md) and [recorded test evidence](tests/R
 - **Artifact verification:** reopen saved BLEND files and, when requested, reimport actual GLB exports, checking geometry, dimensions and structure.
 - **Numeric traps:** hashes, polygon counts, AABB hints and successful reimports are evidence—not guarantees of resemblance or correct geometry.
 
+## Optional exterior and motion checks
+
+The skill loads [fixed-wing exterior guidance](skills/blender-asset-workflow/references/aircraft-exteriors.md) for aircraft work. For any rigid asset, [four local Blender helpers](skills/blender-asset-workflow/references/asset-diagnostics.md) inventory part ownership, test a hinge, isolate material layers and compare source transforms with a reimported GLB. Each check has its own scope. Engine bindings and visual approval still need direct observation.
+
+The regression fixture builds a small folding color chart from primitives in a temporary directory. These diagnostic tests need only Blender and standard Python. They use no production art.
+
 ## Hard-surface modeling experiments
 
 Use the [parametric geometry reference](skills/blender-asset-workflow/references/parametric-surfaces.md) for corresponding sections and evenly spaced path details, and the [presentation reference](skills/blender-asset-workflow/references/surface-presentation.md) for fixed-camera gray, color and reimport comparisons. Each is optional and includes an original runnable civilian fixture. [Compressor before/after](docs/experiments/geometry-transfer.md) · [Gauge and GLB round trip](docs/experiments/presentation-transfer.md)
