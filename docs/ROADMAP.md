@@ -1,45 +1,57 @@
-# Roadmap — Blender Asset Workflow
+# Blender Asset Workflow roadmap
 
-_Last updated: 2026-11-04. Priorities are milestones, not calendar promises._
+[Try the skill](../README.md) · [中文快速开始](../README.zh-CN.md) · [Setup](setup.md) · [Test records](../tests/RESULTS.md)
 
-## Project direction
+## How the modeling workflow evolved
 
-**Natural-language intent → geometry plan → blockout → execution → observation → targeted repair → verified asset.**
+The first projects were low-poly scenes. An agent could turn a short description into a room or storefront, then use a render to find mistakes in the layout. More capable models made it practical to review smaller details, revise a single assembly and check the result again from the same viewpoint. That same process now reaches from a simple pickup to aircraft close-ups for game cinematics.
 
-The skill owns modeling methodology, semantic parts, spatial relationships and QA evidence. Execution backends are adapters, not separate modeling products. Preserve the plugin-free Blender CLI/bpy path; keep DSH and BlenderMCP optional. A successful backend probe or screenshot is not a geometry-quality pass.
+### 1. Low-poly scenes and props
+
+Start with scale, silhouette and a few named parts. The [minimal shop](../examples/minimal-shop/README.md) saves a scene, a GLB and three views. An overhead cutaway reveals interior layout problems that the exterior hides. The [RIVET repair shop](showcase/rivet-locked-main.png) illustrates a separate finished low-poly scene.
+
+### 2. Vehicles and mechanisms
+
+As models gained moving parts, parent transforms and clearance became important. A tailgate rotates about its lower hinge. A tracked vehicle adds wheels, a return run and moving assemblies that need room to travel. The [vehicle guide](../skills/blender-asset-workflow/references/armored-vehicles.md) and [running-gear reference](../skills/blender-asset-workflow/references/tracked-running-gear.md) cover these relationships.
+
+The [Tunguska study](cases/tunguska-refinement.md) records a useful failure. Local geometry improved and the files passed structural checks, but the overall finish was still rejected. A [controlled study of two tracked vehicles](experiments/surface-ablation.md) separates geometry, shading and lighting changes.
+
+### 3. Aircraft and surface detail
+
+[Fixed-wing guidance](../skills/blender-asset-workflow/references/aircraft-exteriors.md) adds fuselage sections, wing profiles, livery placement and control-surface hinges. Start with the specific configuration and viewing distance. If paint makes a straight nose look bent, compare the plain surface, unlit color and UVs from the same camera before editing the mesh.
+
+The [four diagnostics](../skills/blender-asset-workflow/references/asset-diagnostics.md) from [PR #15](https://github.com/2409324124/blender-asset-workflow-skill/pull/15) also apply to other rigid assets. They report part ownership, sample hinge motion, isolate six surface views and compare native or exported poses. Their public tests use synthetic geometry.
+
+### 4. Game-cinematic close-ups
+
+The [Su-24M flight still](showcase/su-24m-flight.jpg) is a production example of this workflow. The project used successive passes on the aircraft silhouette, cockpit, markings, materials and moving surfaces. A body-fixed camera made the motion visible independently of the tracking shot. The finished shot also used lighting and compositing.
+
+A real-time model has its own geometry budget, materials and animation targets. Reimport its actual GLB, check each requested motion and confirm input behavior in the engine. A cinematic render alone cannot answer those questions.
 
 ## Execution routes
 
-| Route | Current evidence | Remaining work |
+| Route | Current evidence | Next check |
 |---|---|---|
-| **DSH real-time bridge** | [PR #10](https://github.com/2409324124/blender-asset-workflow-skill/pull/10) validated a DSH + third-party `dsh-blender-plugin@3.0.4` bridge-tools + our-skill dreamcore bedroom run. This repo does **not** ship a self-developed Worker. | Fresh installs across platforms and headless hosts; tool/skill discovery, version and port conflicts, recovery, and clear QA failures. |
-| **BlenderMCP** | Candidate interoperability route, not yet validated as this skill's backend. | Prove an end-to-end model/edit/observe/save/reopen cycle; document actual supported agent, Blender session and service setup. |
-| **Native Python/bpy + CLI** | Existing headless baseline. See [test records](../tests/RESULTS.md). | Reduce process restarts, whole-scene rebuilds and preview overhead without assuming a graphical desktop or image-reading model. |
+| Blender CLI and Python | The default, plug-in-free path. [Recorded tests](../tests/RESULTS.md) cover several Blender versions and platforms. | Measure startup, rebuild and preview costs on the same asset. |
+| BlenderMCP | A [macOS smoke test](../tests/RESULTS.md#parametric-exterior-modeling-and-presentation--2026-11-24) covered reading and editing a local scene. | Build, edit, inspect, save and reopen an asset end to end. |
+| DSH real-time bridge | [PR #10](https://github.com/2409324124/blender-asset-workflow-skill/pull/10) tested a persistent scene with a third-party plug-in and an isolated skill snapshot. | Repeat on clean installations, record discovery and verify recovery from failures. |
 
-Choose an available route after checking the actual host capabilities, not from the agent's brand name. Do not assume that a DSH-specific tool is callable as MCP. A headless Blender process can render previews; an agent without image-input capability must report that visual QA was unavailable.
+Choose a route based on the host's capabilities. The [setup guide](setup.md#tested-combinations) distinguishes tested agent and OS combinations from documented installation paths. Headless Blender can render previews. The reviewer still needs image access to inspect them.
 
 ## Milestones and acceptance criteria
 
-| Priority | Workstream | Definition of done |
+| Priority | Workstream | How to check it |
 |---|---|---|
-| **P0** | **Incremental QA and correct stopping** | Encode important adjacency/contact/clearance relationships in a design contract. After a change, recheck affected objects and neighbors, including evaluated CURVE/modifier geometry where relevant. Tool completion must not hide an internal audit `ok:false`. Report unresolved checks, cap repairs and never promote incomplete self-checks to independent passes. |
-| **P0** | **BlenderMCP proof of integration** | In at least one documented compatible agent and Blender configuration, load this skill, produce a new asset, edit one semantic part, observe actual scene output, save/reopen the BLEND and capture tool/runtime failures. |
-| **P0** | **DSH bridge installation portability** | Reproduce a clean install and a small end-to-end build/observe/save flow on each *claimed* platform. Verify actual skill selection, Blender startup, plugin version, headless/GUI behavior and teardown. Report platforms without completed runs as pending. |
-| **P1** | **Requirement planning and clarification** | Expand short requests into a concise, inspectable design contract: explicit user requests, inferred geometry, defaults, spatial constraints and open decisions. Ask only high-impact ambiguous questions when a host supports interactive user questions; otherwise proceed with labeled assumptions. Do not prompt for routine bevel/face-count decisions. |
-| **P1** | **Backend capability discovery and fallback** | Make route choice auditable: detect working DSH bridge/MCP/Blender CLI, image-input capability and reviewer availability, then select a supported execution path. Do not claim silent fallback preserves identical QA coverage. |
-| **P1** | **Comparable benchmark** | Use one fixed modeling prompt and acceptance contract across routes. Record agent/model/version, Blender/platform, startup, calls, elapsed time, non-cached/cache/output tokens, image reads, independent-vs-self QA and unresolved geometry defects. Avoid calling one uncontrolled run a causal speed result. |
-| **P2** | **Headless bpy feedback efficiency** | First benchmark cold-start, save/reopen, rebuild and image-render costs. Try semantic partial edits and structured geometry reports before committing to a new persistent bpy worker. Measure gains and recovery complexity. |
+| P0 | Local repairs and clearance | Check the changed part and its neighbors, including evaluated curves and modifiers. Preserve failing audit results and stop at the agreed repair limit. |
+| P0 | BlenderMCP delivery | Complete the full scene cycle listed above in a documented agent, Blender and service configuration. Include failure handling. |
+| P0 | DSH installation portability | Test a clean setup, skill selection, plug-in version, port conflicts, preview and teardown on each claimed platform. |
+| P1 | Short user requests | Turn a brief into explicit constraints and labeled assumptions. Ask only about decisions that materially change the result. |
+| P1 | Backend discovery | Detect CLI, bridge, image input and independent reviewer availability. Report any coverage lost when changing routes. |
+| P1 | Comparable benchmarks | Hold the prompt and acceptance criteria fixed. Record agent, Blender, OS, startup, calls, time, tokens, image reads and outstanding defects. |
+| P2 | Faster headless feedback | Measure the effect of partial edits and structured reports before committing to a persistent worker. Include recovery costs. |
 
-## Immediate next PR
+## A repeatable next experiment
 
-Focus on **P0 incremental QA** against the recorded C configuration in [PR #10's report](../repro/dsh-forced-bridge/REPORT.md). Keep the same full prompt and bridge setup; change only the portable skill's QA instructions, then rebuild from an empty scene. Compare planned adjacency relationships, post-transform checks, failed-audit handling and final geometry (not just tool count and duration). Specifically verify curtain/window-frame and bunny/pillow/pillow relationships. The 15/16 flagged pairs in the original targeted check are *pairwise intersection evidence*, not 15 independently confirmed visual defects.
+Revisit configuration C from the [DSH bridge report](../repro/dsh-forced-bridge/REPORT.md). Keep the prompt and bridge fixed, vary only the QA instructions and rebuild from an empty scene. Compare curtain and window-frame clearance, the arrangement of the soft furnishings, post-transform checks and handling of failed audits. The original targeted check flagged 15 of 16 pairs. Inspect each pair visually before counting it as a defect.
 
-## Validation ledger
-
-- **Linux:** dated automated tests and real DSH modeling/visual reviewer runs are recorded in [tests/RESULTS.md](../tests/RESULTS.md).
-- **Windows:** actual DSH/Blender and Codex records exist; see [tests/WINDOWS-DSH.md](../tests/WINDOWS-DSH.md).
-- **macOS:** project maintainer reports testing completed; a reproducible test record and exact validated agent/backend are still **pending**. Do not silently change the DSH/Codex/Claude × macOS cells in README to tested.
-- **DSH bridge:** third-party plugin integration established for the [specific recorded experiment](../repro/dsh-forced-bridge/REPORT.md); not proof of clean installs on all operating systems.
-- **BlenderMCP:** proposed route; no skill-specific end-to-end evidence yet.
-
-Keep test entries specific to **agent × OS × Blender × backend × task**. Update the README compatibility table only after that combination has an identifiable evidence record.
+Further evidence includes the [geometry audit](experiments/asset-audit.md), [section loft](experiments/geometry-transfer.md), [material transfer](experiments/presentation-transfer.md), [36 isolated trials](experiments/agent-comparison.md) and [render feedback experiment](experiments/agent-feedback.md).
